@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --surface-1: #ffffff;
+  --border: #e3e3df;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #ececea;
+  --axis: #b8b8b4;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --good: #008a17;
+  --bad: #c92a2a;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111111;
+    --surface-1: #191919;
+    --border: #2c2c2c;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #262626;
+    --axis: #4a4a4a;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --good: #0aac23;
+    --bad: #eb6263;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--text-primary); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.site-header { background: var(--surface-1); border-bottom: 1px solid var(--border); padding: 28px 0 22px; }
+.site-header h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.01em; }
+.tagline { margin: 4px 0 0; color: var(--text-secondary); max-width: 800px; }
+main { padding: 24px 20px 48px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+.card h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.sub { margin: 0 0 14px; color: var(--text-secondary); font-size: 0.92rem; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.kpi .label { color: var(--text-secondary); font-size: 0.85rem; }
+.kpi .value { font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.search { position: relative; }
+.search input { width: 100%; padding: 12px 14px; font: inherit; font-size: 1.05rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text-primary); }
+.suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); max-height: 320px; overflow-y: auto; z-index: 5; }
+.suggest[hidden] { display: none; }
+.suggest button { display: flex; width: 100%; justify-content: space-between; gap: 12px; text-align: left; padding: 9px 14px; border: 0; background: none; font: inherit; color: var(--text-primary); cursor: pointer; }
+.suggest button:hover, .suggest button.active { background: var(--grid); }
+.suggest small { color: var(--text-secondary); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chips button { font: inherit; font-size: 0.85rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text-primary); cursor: pointer; }
+.chips button:hover { border-color: var(--series-1); }
+.product h3 { margin: 0; font-size: 1.25rem; }
+.product .meta { color: var(--text-secondary); font-size: 0.9rem; margin: 2px 0 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 0.8rem; }
+td.n, th.n { text-align: right; }
+td a { color: var(--text-primary); text-decoration: none; border-bottom: 1px dotted var(--axis); cursor: pointer; }
+td a:hover { color: var(--series-1); border-color: var(--series-1); }
+.meter { display: flex; align-items: center; gap: 8px; }
+.meter .bar { height: 10px; border-radius: 0 4px 4px 0; background: var(--series-1); min-width: 2px; }
+.meter span { width: 3em; text-align: right; }
+.note { color: var(--text-secondary); font-size: 0.85rem; }
+.explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.explain div { font-size: 0.92rem; }
+.explain b { display: block; margin-bottom: 2px; }
+.empty { color: var(--text-secondary); }
+.scroll { overflow-x: auto; }
+footer { color: var(--text-secondary); font-size: 0.85rem; padding: 0 20px 40px; }
+footer a { color: var(--series-1); }

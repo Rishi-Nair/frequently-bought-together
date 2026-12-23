@@ -1,0 +1,10 @@
+{
+  "name": "frequently-bought-together",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Market basket analysis explorer: what customers buy together",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

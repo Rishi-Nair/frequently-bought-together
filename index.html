@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frequently Bought Together: market basket analysis of 39,000 real orders</title>
+  <meta name="description" content="Search any product from a UK online gift retailer and see what customers buy with it, with confidence and lift explained in plain English.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Frequently Bought Together</h1>
+      <p class="tagline">Market basket analysis of real orders from a UK online gift retailer (December 2009 to December 2011). Pick a product to see what customers put in the same basket, and use it for "you might also like" blocks, bundles and cross-sell emails.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis" id="kpis"></section>
+
+    <section class="card">
+      <h2>What do people buy with…</h2>
+      <div class="search">
+        <input id="q" type="search" placeholder="Type a product, e.g. lunch bag, cake cases, t-light" autocomplete="off" aria-label="Search products" aria-controls="suggest">
+        <div class="suggest" id="suggest" role="listbox" hidden></div>
+      </div>
+      <div class="chips" id="chips" aria-label="Popular products"></div>
+    </section>
+
+    <section class="card product" id="product" aria-live="polite"><p class="empty">Pick a product above to see what goes with it.</p></section>
+
+    <section class="card">
+      <h2>Top 30 bundles</h2>
+      <p class="sub">Pairs bought together most often, among pairs that are bought together at least twice as often as chance would give.</p>
+      <div class="scroll"><table id="bundles">
+        <thead><tr><th>#</th><th>Product A</th><th>Product B</th><th class="n">Orders with both</th><th class="n">Lift</th><th class="n">A → B</th><th class="n">B → A</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>How to read the numbers</h2>
+      <div class="explain">
+        <div><b>Confidence (A → B)</b>Of all orders containing A, the share that also contain B. "40%" means 4 in 10 people who buy A also buy B.</div>
+        <div><b>Lift</b>How much more often A and B appear together than if people picked products at random. 1× is no link; 5× means five times more often than chance.</div>
+        <div><b>Orders with both</b>How many baskets contain both. Pairs seen in fewer than 60 orders are left out so random flukes don't show up.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    Data: Daqing Chen, <a href="https://doi.org/10.24432/C5CG6D">Online Retail II</a>, UCI Machine Learning Repository (2019), CC BY 4.0.
+    Code: <a href="https://github.com/Rishi-Nair/frequently-bought-together">github.com/Rishi-Nair/frequently-bought-together</a>
+  </footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
