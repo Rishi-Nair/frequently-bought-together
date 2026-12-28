@@ -15,7 +15,7 @@ def toy_baskets():
         rows += [(f"i{i}", "A"), (f"i{i}", "B")]
     rows += [("i4", "A"), ("i4", "C"), ("i5", "B")]
     rows += [(f"i{i}", "C") for i in range(6, 10)]
-    return pd.DataFrame(rows, columns=["invoice", "item"])
+    return pd.DataFrame(rows, columns=["basket", "item"])
 
 
 def test_pair_counts():
@@ -44,16 +44,13 @@ def test_min_pair_filter():
     assert set(zip(pairs["a"], pairs["b"])) == {("A", "B"), ("B", "A")}
 
 
-def test_clean_and_names():
-    raw = pd.DataFrame({
-        "Invoice": ["1", "1", "C2", "3", "3"],
-        "StockCode": ["85123A", "POST", "85123A", "22423", "85123a"],
-        "Description": ["WHITE HANGING HEART  T-LIGHT HOLDER", "POSTAGE", "x", "REGENCY CAKESTAND 3 TIER.", "white hanging heart t-light holder"],
-        "Quantity": [6, 1, -6, 2, 1], "Price": [2.55, 18, 2.55, 12.75, 2.55],
-    })
-    df = b.clean(raw)
-    assert list(df["invoice"]) == ["1", "3", "3"]
-    assert set(df["item"]) == {"85123A", "22423"}
-    names = b.product_names(df)
-    assert names["22423"] == "Regency Cakestand 3 Tier"
-    assert names["85123A"] == "White Hanging Heart T-Light Holder"
+def test_shares_use_every_basket():
+    # Dropping rare item C must not shrink the total that lift is measured against.
+    strong = b.strong_pairs(toy_baskets(), 10, ["A", "B"], min_pair=1)
+    assert strong.set_index(["a", "b"]).loc[("A", "B"), "lift"] == pytest.approx(1.6)
+
+
+def test_data_file():
+    df = pd.read_csv(b.DATA / "groceries.csv")
+    assert df["basket"].nunique() == 9835 and df["item"].nunique() == 169
+    assert not df.duplicated(["basket", "item"]).any()

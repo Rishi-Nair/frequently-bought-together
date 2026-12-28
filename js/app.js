@@ -2,16 +2,15 @@ import { searchProducts, recommendationsFor, productIndex, pct, times, explain }
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const gbp = (v) => `£${Math.round(v).toLocaleString("en-GB")}`;
 let data, products, active = -1;
 
 function renderKpis() {
   const m = data.meta;
   const tiles = [
-    ["Orders analysed", m.baskets.toLocaleString("en-GB")],
-    ["Products with enough sales to analyse", m.products_analysed.toLocaleString("en-GB")],
-    ["Product pairs scored", m.pairs_scored.toLocaleString("en-GB")],
-    ["Items in a typical order", m.median_basket_items.toFixed(0)],
+    ["Baskets analysed", m.baskets.toLocaleString("en-GB")],
+    ["Items bought often enough to analyse", `${m.products_analysed} of ${m.products_total}`],
+    ["Items whose top partner is milk, by count", `${m.most_common_partner.whole_milk} of ${m.most_common_partner.products}`],
+    ["Items in a typical basket", m.median_basket_items.toFixed(0)],
   ];
   $("#kpis").innerHTML = tiles.map(([l, v]) =>
     `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div></div>`).join("");
@@ -25,17 +24,17 @@ function showProduct(code) {
   const p = productIndex(data).get(code);
   if (!p) return;
   const recs = recommendationsFor(data, code);
-  const maxConf = Math.max(...recs.map((r) => r.confidence), 0.01);
+  const maxLift = Math.max(...recs.map((r) => r.lift), 0.01);
   const body = recs.length ? `
     <p class="sub">${esc(explain(p.name, recs[0].name, recs[0].confidence, recs[0].lift))}</p>
     <div class="scroll"><table>
-      <thead><tr><th>Also bought</th><th style="width:34%">Share of ${esc(p.name.toLowerCase())} orders that include it</th><th class="n">Lift</th><th class="n">Orders with both</th></tr></thead>
+      <thead><tr><th>Goes with</th><th style="width:34%">Lift: how much more often than usual</th><th class="n">Share of ${esc(p.name.toLowerCase())} baskets</th><th class="n">Baskets with both</th></tr></thead>
       <tbody>${recs.map((r) => `<tr><td>${linkTo(r.code, r.name)}</td>
-        <td><div class="meter"><span>${pct(r.confidence)}</span><div class="bar" style="width:${(r.confidence / maxConf) * 75}%"></div></div></td>
-        <td class="n">${times(r.lift)}</td><td class="n">${r.together.toLocaleString("en-GB")}</td></tr>`).join("")}</tbody>
-    </table></div>` : `<p class="empty">No product is bought with this one often enough to recommend.</p>`;
+        <td><div class="meter"><span>${times(r.lift)}</span><div class="bar" style="width:${(r.lift / maxLift) * 75}%"></div></div></td>
+        <td class="n">${pct(r.confidence)}</td><td class="n">${r.together.toLocaleString("en-GB")}</td></tr>`).join("")}</tbody>
+    </table></div>` : `<p class="empty">Nothing stands out. This item goes into all kinds of baskets, or in too few to tell.</p>`;
   $("#product").innerHTML = `<h3>${esc(p.name)}</h3>
-    <p class="meta">Stock code ${esc(p.code)} · in ${p.baskets.toLocaleString("en-GB")} orders · ${gbp(p.revenue)} revenue</p>${body}`;
+    <p class="meta">${esc(p.aisle)} · in ${p.baskets.toLocaleString("en-GB")} baskets</p>${body}`;
   if (location.hash.slice(1) !== encodeURIComponent(code)) history.replaceState(null, "", `#${encodeURIComponent(code)}`);
 }
 
@@ -44,7 +43,7 @@ function renderSuggest(list) {
   active = -1;
   if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
   box.innerHTML = list.map((p, i) => `<button type="button" role="option" data-code="${esc(p.code)}" data-i="${i}">
-    <span>${esc(p.name)}</span><small>${p.baskets.toLocaleString("en-GB")} orders</small></button>`).join("");
+    <span>${esc(p.name)}</span><small>${p.baskets.toLocaleString("en-GB")} baskets</small></button>`).join("");
   box.hidden = false;
 }
 
@@ -63,14 +62,14 @@ function renderBundles() {
 }
 
 function renderChips() {
-  const picks = ["lunch bag red retrospot", "white hanging heart", "jumbo bag pink polkadot", "regency cakestand", "cake cases", "alarm clock bakelike"];
+  const picks = ["beef", "berries", "chocolate", "chicken", "flour", "whole milk"];
   const idx = picks.map((q) => searchProducts(products, q, 1)[0]).filter(Boolean);
   $("#chips").innerHTML = idx.map((p) => `<button type="button" data-code="${esc(p.code)}">${esc(p.name)}</button>`).join("");
 }
 
 async function main() {
   data = await (await fetch("data/rules.json")).json();
-  products = data.products.map(([code, name, baskets, revenue]) => ({ code, name, baskets, revenue }));
+  products = data.products.map(([code, name, baskets, aisle]) => ({ code, name, baskets, aisle }));
   renderKpis();
   renderBundles();
   renderChips();
@@ -98,7 +97,7 @@ async function main() {
   });
 
   const start = decodeURIComponent(location.hash.slice(1));
-  pick(productIndex(data).has(start) ? start : searchProducts(products, "lunch bag red retrospot", 1)[0].code);
+  pick(productIndex(data).has(start) ? start : searchProducts(products, "beef", 1)[0].code);
 }
 
 main();
